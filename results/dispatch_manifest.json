@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-09T09:24:50Z",
+  "experiment_name": "dist-sciml-lab-verification",
+  "mlflow_run_id": "14e858e1269049838cf4ed1882966841",
+  "verification_metrics": {
+    "ddp_val_mse": 4.2829328776861075e-06,
+    "max_rank_param_diff": 0.0,
+    "jax_sharded_max_diff": 0.0,
+    "dask_max_diff": 1.3877787807814457e-17
+  },
+  "jobs": [
+    {
+      "id": "stage-01-ddp-burgers",
+      "stage": "ddp",
+      "priority": 1,
+      "max_retries": 2,
+      "timeout_ms": 30000,
+      "parameters": {
+        "backend": "gloo",
+        "world_size": 2,
+        "epochs": 24
+      }
+    },
+    {
+      "id": "stage-02-jax-spmd-stencil",
+      "stage": "jax_sharding",
+      "priority": 2,
+      "max_retries": 2,
+      "timeout_ms": 15000,
+      "parameters": {
+        "mesh": [
+          2,
+          2
+        ],
+        "grid": [
+          64,
+          64
+        ],
+        "steps": 12
+      }
+    },
+    {
+      "id": "stage-03-dask-spectral-sweep",
+      "stage": "dask_sweep",
+      "priority": 3,
+      "max_retries": 2,
+      "timeout_ms": 15000,
+      "parameters": {
+        "viscosities": 6,
+        "initial_conditions": 8
+      }
+    },
+    {
+      "id": "stage-04-mlflow-roundtrip",
+      "stage": "mlflow_verify",
+      "priority": 4,
+      "max_retries": 1,
+      "timeout_ms": 10000,
+      "parameters": {
+        "run_id": "14e858e1269049838cf4ed1882966841"
+      }
+    }
+  ]
+}

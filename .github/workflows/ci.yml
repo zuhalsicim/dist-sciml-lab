@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  python-ddp-jax-dask-mlflow:
+    runs-on: ubuntu-latest
+    env:
+      XLA_FLAGS: "--xla_force_host_platform_device_count=4"
+      MLFLOW_DISABLE_AGENT_HINT: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CPU PyTorch and project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -e ".[dev]"
+
+      - name: Lint with ruff
+        run: ruff check src tests
+
+      - name: Run pytest suite
+        run: pytest -v
+
+      - name: Run end-to-end verification pipeline
+        run: python -m dist_sciml_lab.run_verification
+
+  go-dispatcher:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: go-dispatcher
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: false
+
+      - name: Check gofmt formatting
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Run go vet
+        run: go vet ./...
+
+      - name: Run Go race-detector tests
+        run: go test -race -v ./...
+
+      - name: Dispatch committed experiment manifest
+        run: go run ./cmd/dispatcher -manifest ../results/dispatch_manifest.json
+
+  terraform-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive infra
+
+      - name: Initialize Terraform without backend
+        run: terraform -chdir=infra init -backend=false
+
+      - name: Validate Terraform configuration
+        run: terraform -chdir=infra validate

@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-09T09:24:50Z",
+  "experiment_name": "dist-sciml-lab-verification",
+  "all_gates_passed": true,
+  "gates": {
+    "ddp_rank_param_parity_exact": true,
+    "ddp_matches_single_process": true,
+    "ddp_converged_well_below_initial": true,
+    "ddp_failure_mode_degrades_mse": true,
+    "jax_four_devices_active": true,
+    "jax_sharded_numerical_parity": true,
+    "dask_numpy_numerical_parity": true,
+    "dask_dissipation_monotonic": true,
+    "mlflow_roundtrip_verified": true
+  },
+  "ddp": {
+    "world_size": 2,
+    "epochs": 24,
+    "global_batch_size": 32,
+    "learning_rate": 0.003,
+    "single_val_mse": 4.282933787180809e-06,
+    "ddp_val_mse": 4.2829328776861075e-06,
+    "ddp_single_val_mse_diff": 9.094947017729282e-13,
+    "max_rank_param_diff": 0.0,
+    "misconfigured_ddp_val_mse": 2.0805868189199828e-05,
+    "misconfigured_degradation_ratio": 4.857855302285378,
+    "initial_val_mse": 0.017416702583432198
+  },
+  "jax_sharding": {
+    "num_devices": 4,
+    "mesh_shape": [
+      2,
+      2
+    ],
+    "grid_shape": [
+      64,
+      64
+    ],
+    "local_shard_shape": [
+      32,
+      32
+    ],
+    "num_addressable_shards": 4,
+    "steps": 12,
+    "forward_max_abs_diff": 0.0,
+    "grad_max_abs_diff": 0.0,
+    "jax_sharded_max_diff": 0.0,
+    "final_energy": 0.08199913799762726
+  },
+  "dask_sweep": {
+    "viscosities": [
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12
+    ],
+    "num_initial_conditions": 8,
+    "num_snapshots": 51,
+    "nx": 64,
+    "dask_array_energy_max_diff": 1.3877787807814457e-17,
+    "dask_array_spectrum_max_diff": 6.938893903907228e-18,
+    "dask_bag_summary_max_diff": 0.0,
+    "dask_max_diff": 1.3877787807814457e-17,
+    "energy_dissipation_by_nu": {
+      "0.02": 0.02374008,
+      "0.04": 0.04582331,
+      "0.06": 0.06654754,
+      "0.08": 0.08604455,
+      "0.10": 0.10443008,
+      "0.12": 0.12180629
+    },
+    "dissipation_monotonic_with_nu": true
+  },
+  "mlflow": {
+    "experiment_name": "dist-sciml-lab-verification",
+    "run_id": "14e858e1269049838cf4ed1882966841",
+    "params_verified": 8,
+    "metrics_verified": 14,
+    "artifacts_verified": [
+      "verification_snapshot.json"
+    ],
+    "roundtrip_ok": true
+  }
+}

@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dist-sciml-lab"
+version = "0.1.0"
+description = "Distributed PyTorch DDP, JAX SPMD sharding, Dask parallel sweeps, MLflow tracking, Go worker pool, and Terraform IaC."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+authors = [
+  { name = "Zuhal Karadavut" },
+]
+dependencies = [
+  "dask[array,bag]>=2025.1.0",
+  "jax>=0.6.0",
+  "mlflow>=3.0.0",
+  "numpy>=2.0.0",
+  "torch>=2.5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+  "ruff>=0.8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

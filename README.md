@@ -97,4 +97,4 @@ terraform -chdir=infra validate
 
 ## License
 
-Apache-2.0. See `LICENSE` and `CITATION.cff`.
+Apache-2.0. See `LICENSE`.
